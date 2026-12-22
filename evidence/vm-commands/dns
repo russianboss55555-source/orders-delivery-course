@@ -1,0 +1,1 @@
+docker run --rm --network orders-delivery_data orders-backend:local python -c "import socket; print(socket.getaddrinfo('db',5432));print(socket.create_connection(('db',5432),timeout=4))"

@@ -1,0 +1,1 @@
+actionlint, compose config, stack config, shell syntax and Python compilation: OK

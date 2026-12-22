@@ -1,0 +1,6 @@
+digraph G {
+ graph[rankdir=LR,bgcolor=white,pad=0.12,nodesep=0.42,ranksep=0.48,fontname="Liberation Sans",fontsize=16,margin=0,splines=polyline]
+ node[shape=box,style="rounded,filled",fillcolor="#eef4fd",color="#2d557f",fontname="Liberation Sans",fontcolor="#112944",fontsize=16,margin="0.20,0.12",penwidth=1.5]
+ edge[fontname="Liberation Sans",fontsize=14,color="#375673",fontcolor="#254364",arrowsize=0.75,penwidth=1.4]
+ a[label="orders\nid · UUID · PK\nexternal_ref · UNIQUE\ndestination · text\nitem_count · 1…1000\nnext_dispatch_at\ncreated_at"];b[label="deliveries\norder_id · PK, FK\nstatus · text\nupdated_at",fillcolor="#def5ea"];a->b[label=" 1 к 0…1 ",dir=both,arrowtail=none];
+}

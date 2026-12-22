@@ -1,0 +1,24 @@
+postgres (PostgreSQL) 16.2
+Redis server v=6.2.14 sha=40305114:0 malloc=libc bits=64 build=dff95a8e7a99d269
+nginx version: nginx/1.26.3
+Python 3.12.16
+01  Dependencies ready: PostgreSQL and Redis
+02  POST /orders: 201, id=791c2096-2a03-4fe6-bbcf-7d435f817671
+03  Duplicate: 200 with same id. Conflicting data: 409
+04  Redis event processed: assigned
+05  Invalid transition: 409. Valid transitions: in_transit -> delivered
+06  Unknown order: 404. Invalid quantity: 422
+07  Completed order is visible in the registry
+08  Reverse transition: 409. Unknown status: 422. Missing delivery: 404
+09  Four concurrent requests: one 201, three 200, one order ID
+10  Out-of-range values, boolean, fraction and blank address: 422
+11  Delivery process stopped for 11.5 seconds. Order remains new.
+12  Delivery restarted. One delivery for RETRY-1.
+13  pg_dump and pg_restore: source and restored rows match.
+COURSE-9eb7b4c9d9|Moscow, demo address|2|delivered
+RACE-cdf1038d|Moscow, demo address|2|assigned
+RETRY-1|Moscow, Demo district|4|assigned
+МГ-2028|Москва, Тестовый пр., 7|1|delivered
+МГ-2029|Химки, Учебная ул., 11|2|in_transit
+МГ-2030|Мытищи, Примерный пер., 4|5|assigned
+МГ-2031|Москва, Примерная ул., 25|3|delivered

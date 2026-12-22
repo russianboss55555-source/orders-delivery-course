@@ -1,0 +1,7 @@
+digraph G {
+ graph[rankdir=TB,bgcolor=white,pad=0.12,nodesep=0.42,ranksep=0.48,fontname="Liberation Sans",fontsize=16,margin=0,splines=polyline]
+ node[shape=box,style="rounded,filled",fillcolor="#eef4fd",color="#2d557f",fontname="Liberation Sans",fontcolor="#112944",fontsize=16,margin="0.20,0.12",penwidth=1.5]
+ edge[fontname="Liberation Sans",fontsize=14,color="#375673",fontcolor="#254364",arrowsize=0.75,penwidth=1.4]
+ front[label="Порт 8080 · ingress"]; gw[label="gateway · 1 задача"]; front->gw;subgraph cluster_one { label="node1 · рабочий узел"; color="#6989ad"; p[label="orders · реплика"];q[label="delivery · реплика"]; {rank=same;p;q} } subgraph cluster_two{label="node2 · менеджер · orders_data";color="#368575"; r[label="orders · реплика"];s[label="delivery · реплика"];db[label="PostgreSQL",fillcolor="#def5ea"];rd[label="Redis",fillcolor="#def5ea"];{rank=same;r;s}{rank=same;db;rd} r->db;s->rd;r->rd;s->db;}
+gw->p;gw->q;gw->r;gw->s;p->db[style=dashed];q->rd[style=dashed];p->rd[style=dashed];q->db[style=dashed];
+}

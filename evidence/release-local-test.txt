@@ -1,0 +1,12 @@
+01  Dependencies ready: PostgreSQL and Redis
+02  POST /orders: 201, id=a747909e-2839-4d67-920f-c058230ff844
+03  Duplicate: 200 with same id. Conflicting data: 409
+04  Redis event processed: assigned
+05  Invalid transition: 409. Valid transitions: in_transit -> delivered
+06  Unknown order: 404. Invalid quantity: 422
+07  Completed order is visible in the registry
+08  Reverse transition: 409. Unknown status: 422. Missing delivery: 404
+09  Four concurrent requests: one 201, three 200, one order ID
+10  Out-of-range values, boolean, fraction and blank address: 422
+Recovery after delivery process interruption: OK
+All checks completed (local processes, not Docker or GitHub Actions).

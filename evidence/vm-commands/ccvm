@@ -1,0 +1,3 @@
+cd /host
+docker compose -f short.yaml --progress plain up -d --no-build --pull never
+docker ps --format '{{.Names}} {{.Status}}'

@@ -1,0 +1,73 @@
+name: orders-delivery
+services:
+  gateway:
+    image: orders-gateway:local
+    ports:
+    - 127.0.0.1:8080:80
+    networks:
+    - edge
+    build: ./web
+    depends_on:
+    - orders
+    - delivery
+  orders:
+    image: orders-backend:local
+    environment:
+      DATABASE_URL: postgresql://course:course-demo@db:5432/orders
+      REDIS_URL: redis://redis:6379/0
+      APP_ROLE: orders
+    networks:
+    - edge
+    - data
+    healthcheck:
+      disable: true
+    build: .
+    depends_on:
+    - db
+    - redis
+  delivery:
+    image: orders-backend:local
+    environment:
+      DATABASE_URL: postgresql://course:course-demo@db:5432/orders
+      REDIS_URL: redis://redis:6379/0
+      APP_ROLE: delivery
+    networks:
+    - edge
+    - data
+    healthcheck:
+      disable: true
+    build: .
+    depends_on:
+    - db
+    - redis
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_USER: course
+      POSTGRES_PASSWORD: course-demo
+    volumes:
+    - pgdata:/var/lib/postgresql/data
+    networks:
+    - data
+    healthcheck:
+      disable: true
+  redis:
+    image: redis:7.4-alpine
+    command:
+    - redis-server
+    - --appendonly
+    - 'yes'
+    volumes:
+    - redisdata:/data
+    networks:
+    - data
+    healthcheck:
+      disable: true
+networks:
+  edge: {}
+  data:
+    internal: true
+volumes:
+  pgdata: {}
+  redisdata: {}

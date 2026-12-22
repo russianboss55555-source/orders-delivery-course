@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Маршрут • Заказы и доставки</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#182844;font:15px/1.45 system-ui,sans-serif}
+header{background:#122544;color:white}header>div,main{max-width:1230px;margin:auto;padding:20px 34px}
+header>div,.row,.spread{display:flex;align-items:center;gap:14px}.spread{justify-content:space-between;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:750;letter-spacing:-.7px}.logo b{display:inline-block;background:#73e0ba;color:#132847;padding:0 10px;margin-right:8px;border-radius:10px}
+header small{color:#bdcbe2;font-size:14px;border-left:1px solid #53617b;padding-left:17px}
+#health{margin-left:auto;font-size:14px;color:#a6f1d0}#health.bad{color:#ffcb98}
+h1{font-size:32px;letter-spacing:-1px;margin:9px 0 18px}h2{font-size:20px;margin:0 0 13px}
+section,form{background:white;border:1px solid #dfe5ec;border-radius:15px;padding:22px 24px;margin-bottom:20px}
+form .row{align-items:flex-end;flex-wrap:wrap}label{flex:1;font-size:13px;font-weight:600;color:#455777;min-width:120px}label:nth-child(2){flex:2}
+input,button,select{font:inherit;font-size:15px;padding:11px 13px;border-radius:8px;border:1px solid #cdd6e2;background:white;color:inherit}
+input{display:block;width:100%;margin-top:5px;font-weight:400}button{cursor:pointer;background:#2156c9;color:white;font-weight:600;border-color:transparent}
+button:hover{background:#143fa0}button:disabled{opacity:.55}button.next{color:#174cbe;background:#eaf1ff;padding:7px 12px;font-size:14px}button.next:hover{background:#c9dbff}
+#notice{color:#14684c;margin-top:8px}#notice:empty{margin:0}#notice.error{color:#a42626}
+#filter{padding:7px 9px;font-size:14px}#count{color:#63728b;font-weight:400;font-size:16px}
+.wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:10px;text-align:left}th,td{padding:14px 12px;border-bottom:1px solid #e6ebf2}th{background:#f4f7fb;color:#53617c;font-size:13px;font-weight:600}td:first-child{font-weight:600}td:nth-child(-n+2){white-space:normal;overflow-wrap:anywhere;max-width:305px}
+.pill{display:inline-block;border-radius:22px;padding:5px 11px;font-size:13px;font-weight:600;background:#eff2f7}.assigned{color:#874900;background:#fff2d6}.in_transit{background:#e5edff;color:#244ea3}.delivered{background:#dff7ed;color:#10654c}
+footer{color:#63728b;font-size:13px;margin:14px 0 0}.muted{color:#63728b} @media(max-width:700px){header small{display:none}header>div,main{padding:15px}form .row{display:block}input{margin-bottom:10px}section,form{padding:15px}.logo{font-size:19px}}
+</style></head>
+<body><header><div><div class="logo"><b>↗</b>Маршрут</div><small>Панель оператора</small><span id="health" role="status">Подключение…</span></div></header>
+<main><h1>Заказы и доставки</h1>
+<form id="create"><h2>Новый заказ</h2><div class="row"><label>Номер в магазине<input required name="external_ref" maxlength="64" placeholder="МГ-2031"></label>
+<label>Адрес доставки<input required name="destination" minlength="3" maxlength="180" placeholder="Город, улица, дом"></label>
+<label>Товаров, шт.<input required name="item_count" type="number" value="1" min="1" max="1000"></label>
+<button>Создать заказ</button></div><div id="notice" role="status"></div></form>
+<section><div class="spread"><h2>Реестр заказов <span id="count"></span></h2>
+<select id="filter" aria-label="Фильтр по статусу"><option value="">Все статусы</option><option value="new">Ожидает назначения</option><option value="assigned">Назначена</option><option value="in_transit">В пути</option><option value="delivered">Доставлено</option></select></div>
+<div class="wrap"><table><thead><tr><th>Заказ</th><th>Адрес доставки</th><th>Шт.</th><th>Статус доставки</th><th>Действие</th></tr></thead><tbody id="rows"></tbody></table></div>
+<footer>Последние 100 заказов · Автообновление каждые 5 секунд</footer></section></main>
+<script>
+const $=id=>document.getElementById(id);
+const states={new:['Ожидает назначения'],assigned:['Назначена','Передать курьеру','in_transit'],in_transit:['В пути','Подтвердить доставку','delivered'],delivered:['Доставлено']};
+let rows=[], seq=0;
+function notice(t,bad=false){$('notice').textContent=t;$('notice').className=bad?'error':''}
+async function api(url,method='GET',data){
+ const r=await fetch('/api/'+url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'});
+ if(!r.ok)throw Error(({409:method==='POST'?'Номер уже занят заказом с другими данными.':'Статус изменился. Обновите список.',422:'Проверьте номер, адрес и количество.',404:'Заказ или доставка не найдены.'})[r.status]||'Сервис временно недоступен.');
+ return [r.status,await r.json()]
+}
+function draw(){
+ const visible=rows.filter(o=>!$('filter').value||$('filter').value===o.status);
+ $('count').textContent='· '+visible.length;const body=$('rows');body.replaceChildren();
+ for(const o of visible){
+ const tr=body.insertRow();for(const v of [o.external_ref,o.destination,o.item_count])tr.insertCell().textContent=v;
+ const [name,label,status]=states[o.status], tag=document.createElement('span');tag.textContent=name;tag.className='pill '+o.status;tr.insertCell().append(tag);
+ const action=tr.insertCell(); if(label){const b=document.createElement('button');b.className='next';b.textContent=label;b.onclick=async()=>{b.disabled=true;try{await api('deliveries/'+o.id,'PATCH',{status});notice(o.external_ref+' · '+states[status][0]);}catch(e){notice(e.message,true)}finally{await load();b.disabled=false}};action.append(b)}else{action.textContent=o.status==='new'?'Обработка…':'Завершён';action.className='muted'}
+ }
+ if(!visible.length){const td=body.insertRow().insertCell();td.colSpan=5;td.textContent=rows.length?'Заказов с таким статусом пока нет.':'Создайте первый заказ.'}
+}
+async function load(){
+ const id=++seq;try{const [,data]=await api('orders');if(id!==seq)return;
+ if(JSON.stringify(data)!==JSON.stringify(rows)||!$('rows').children.length){rows=data;draw()}
+ await Promise.all(['orders','delivery'].map(x=>api('health/'+x)));if(id!==seq)return;
+ $('health').textContent='●  Оба сервиса доступны';$('health').className=''
+ }catch{$('health').textContent='●  Проверьте подключение';$('health').className='bad'}
+}
+$('create').onsubmit=async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;
+ try{const data=Object.fromEntries(new FormData(f));data.item_count=Number(data.item_count);const [code,o]=await api('orders','POST',data);
+ notice('Заказ '+o.external_ref+(code===201?' создан.':' уже зарегистрирован.'));f.reset();$('filter').value='';draw();await load();setTimeout(load,1500)}
+ catch(e){notice(e.message,true)}finally{b.disabled=false}
+};
+$('filter').onchange=draw;load();setInterval(load,5000);
+</script></body></html>

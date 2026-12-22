@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label":"Запустить стенд","type":"shell","command":"docker compose build orders gateway && docker compose up -d --no-build","problemMatcher":[]},
+    {"label":"Проверить заказы","type":"shell","command":"python3 scripts/smoke.py","windows":{"command":"py -3 scripts/smoke.py"},"problemMatcher":[]},
+    {"label":"Остановить стенд","type":"shell","command":"docker compose down","problemMatcher":[]}
+  ]
+}

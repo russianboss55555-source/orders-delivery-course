@@ -1,0 +1,6 @@
+export BACKEND_IMAGE=orders-backend:local GATEWAY_IMAGE=orders-gateway:local
+docker node ls
+docker stack deploy --resolve-image never -c /host/vm.yaml orders
+sleep 25
+docker stack services orders
+docker stack ps orders --no-trunc --format '{{.Name}} {{.Node}} {{.CurrentState}} {{.Error}}' | head -15

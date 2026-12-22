@@ -1,0 +1,6 @@
+digraph G {
+ graph[rankdir=TB,bgcolor=white,pad=0.12,nodesep=0.42,ranksep=0.48,fontname="Liberation Sans",fontsize=16,margin=0,splines=polyline]
+ node[shape=box,style="rounded,filled",fillcolor="#eef4fd",color="#2d557f",fontname="Liberation Sans",fontcolor="#112944",fontsize=16,margin="0.20,0.12",penwidth=1.5]
+ edge[fontname="Liberation Sans",fontsize=14,color="#375673",fontcolor="#254364",arrowsize=0.75,penwidth=1.4]
+ a[label="Изменение кода"];v[label="verify\nCompose и 10 проверок"];p[label="publish\nдва образа в GHCR"];stop[label="Запрос на слияние\nпроверен",fillcolor="#def5ea"];d[label="deploy\nобновление Swarm"];check[label="7 задач готовы\nповторный тест",fillcolor="#def5ea"];a->v;v->p[label=" main или ручной запуск"];v->stop[label=" pull request"];p->d[label=" вручную из main"];d->check;{rank=same; d;check}
+}

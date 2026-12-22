@@ -1,0 +1,110 @@
+name: orders-delivery
+services:
+  gateway:
+    image: orders-gateway:local
+    ports:
+    - 127.0.0.1:8080:80
+    networks:
+    - edge
+    build: ./web
+    depends_on:
+    - orders
+    - delivery
+  orders:
+    image: orders-backend:local
+    environment:
+      DATABASE_URL: postgresql://course:course-demo@db:5432/orders
+      REDIS_URL: redis://redis:6379/0
+      APP_ROLE: orders
+    networks:
+    - edge
+    - data
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/live',
+        timeout=2)
+      interval: 5s
+      timeout: 3s
+      retries: 4
+      start_period: 5s
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  delivery:
+    image: orders-backend:local
+    environment:
+      DATABASE_URL: postgresql://course:course-demo@db:5432/orders
+      REDIS_URL: redis://redis:6379/0
+      APP_ROLE: delivery
+    networks:
+    - edge
+    - data
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/live',
+        timeout=2)
+      interval: 5s
+      timeout: 3s
+      retries: 4
+      start_period: 5s
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_USER: course
+      POSTGRES_PASSWORD: course-demo
+    volumes:
+    - pgdata:/var/lib/postgresql/data
+    networks:
+    - data
+    healthcheck:
+      test:
+      - CMD
+      - pg_isready
+      - -U
+      - course
+      - -d
+      - orders
+      interval: 5s
+      timeout: 3s
+      retries: 8
+  redis:
+    image: redis:7.4-alpine
+    command:
+    - redis-server
+    - --appendonly
+    - 'yes'
+    volumes:
+    - redisdata:/data
+    networks:
+    - data
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+      interval: 5s
+      timeout: 3s
+      retries: 8
+networks:
+  edge: {}
+  data:
+    internal: true
+volumes:
+  pgdata: {}
+  redisdata: {}
