@@ -102,7 +102,7 @@ jobs:
         run: |
           manager_ip=$(ip -4 route get 1.1.1.1 | awk '{for(i=1;i<=NF;i++) if($i=="src") {print $(i+1); exit}}')
           docker swarm init --advertise-addr "$manager_ip"
-          docker node update --label-add orders_data=true self
+          docker node update --label-add orders_data=true "$(docker info --format '{{.Swarm.NodeID}}')"
       - name: Deploy exact published images and verify the seven tasks
         env:
           BACKEND_IMAGE: ${{ needs.publish.outputs.backend }}
