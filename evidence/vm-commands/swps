@@ -1,0 +1,3 @@
+docker node ls
+docker stack services orders --format '{{.Name}} {{.Replicas}} {{.Image}}'
+docker stack ps orders --no-trunc --format '{{.Name}} {{.Node}} {{.CurrentState}} {{.Error}}' | head -15

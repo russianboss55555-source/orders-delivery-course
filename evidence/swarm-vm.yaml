@@ -1,0 +1,88 @@
+version: '3.8'
+services:
+  gateway:
+    image: ${GATEWAY_IMAGE:?Set GATEWAY_IMAGE}
+    ports:
+    - target: 80
+      published: 8080
+      protocol: tcp
+      mode: ingress
+    networks:
+    - edge
+  orders:
+    image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE}
+    environment:
+      DATABASE_URL: postgresql://course:course-demo@db:5432/orders
+      REDIS_URL: redis://redis:6379/0
+      APP_ROLE: orders
+    networks:
+    - edge
+    - data
+    healthcheck:
+      disable: true
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 5s
+        failure_action: rollback
+        monitor: 15s
+  delivery:
+    image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE}
+    environment:
+      DATABASE_URL: postgresql://course:course-demo@db:5432/orders
+      REDIS_URL: redis://redis:6379/0
+      APP_ROLE: delivery
+    networks:
+    - edge
+    - data
+    healthcheck:
+      disable: true
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 5s
+        failure_action: rollback
+        monitor: 15s
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_USER: course
+      POSTGRES_PASSWORD: course-demo
+    volumes:
+    - pgdata:/var/lib/postgresql/data
+    networks:
+    - data
+    healthcheck:
+      disable: true
+    deploy:
+      placement:
+        constraints:
+        - node.labels.orders_data == true
+  redis:
+    image: redis:7.4-alpine
+    command:
+    - redis-server
+    - --appendonly
+    - 'yes'
+    volumes:
+    - redisdata:/data
+    networks:
+    - data
+    healthcheck:
+      disable: true
+    deploy:
+      placement:
+        constraints:
+        - node.labels.orders_data == true
+networks:
+  edge:
+    driver: overlay
+  data:
+    driver: overlay
+    internal: true
+volumes:
+  pgdata: {}
+  redisdata: {}

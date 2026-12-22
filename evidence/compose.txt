@@ -1,0 +1,115 @@
+sh /host/ccstatus; sh /host/dns
+ Container orders-delivery-delivery-1  Stopping
+ Container orders-delivery-orders-1  Stopping
+ Container orders-delivery-delivery-1  Stopping
+ Container orders-delivery-orders-1  Stopping
+ Container orders-delivery-orders-1  Stopped
+ Container orders-delivery-orders-1  Stopped
+ Container orders-delivery-delivery-1  Stopped
+ Container orders-delivery-delivery-1  Stopped
+ Container orders-delivery-db-1  Recreate
+ Container orders-delivery-redis-1  Recreate
+ Container orders-delivery-redis-1  Recreated
+ Container orders-delivery-db-1  Recreated
+ Container orders-delivery-gateway-1  Stopping
+ Container orders-delivery-gateway-1  Stopped
+ Container orders-delivery-delivery-1  Recreate
+ Container orders-delivery-gateway-1  Stopping
+ Container orders-delivery-gateway-1  Stopped
+ Container orders-delivery-orders-1  Recreate
+ Container orders-delivery-delivery-1  Recreated
+ Container orders-delivery-orders-1  Recreated
+ Container orders-delivery-gateway-1  Created
+ Container orders-delivery-redis-1  Starting
+ Container orders-delivery-db-1  Starting
+sh /host/checkdns
+ Container orders-delivery-redis-1  Started
+ Container orders-delivery-db-1  Started
+ Container orders-delivery-delivery-1  Starting
+ Container orders-delivery-orders-1  Starting
+ Container orders-delivery-delivery-1  Started
+ Container orders-delivery-orders-1  Started
+ Container orders-delivery-gateway-1  Starting
+ Container orders-delivery-gateway-1  Started
+orders-delivery-orders-1 Up 7 seconds
+orders-delivery-delivery-1 Up 7 seconds
+orders-delivery-db-1 Up 10 seconds
+orders-delivery-redis-1 Up 10 seconds
+orders_orders.1.r7i8ewmoiypd8knqrtb4npgcv Up 2 minutes
+orders_delivery.1.r3kujom88k6d4n4cse1k32klu Up 2 minutes
+orders-delivery-gateway-1 Up 3 seconds
+01  Dependencies ready: PostgreSQL and Redis
+02  POST /orders: 201, id=7309843d-ae30-4674-bf08-691b00e782ba
+03  Duplicate: 200 with same id. Conflicting data: 409
+04  Redis event processed: assigned
+05  Invalid transition: 409. Valid transitions: in_transit -> delivered
+06  Unknown order: 404. Invalid quantity: 422
+07  Completed order is visible in the registry
+08  Reverse transition: 409. Unknown status: 422. Missing delivery: 404
+09  Four concurrent requests: one 201, three 200, one order ID
+10  Out-of-range values, boolean, fraction and blank address: 422
+/host # sh /host/ccstatus; sh /host/dns
+INFO:     172.18.0.4:52678 - "POST /orders HTTP/1.0" 200 OK
+INFO:     172.18.0.4:52700 - "GET /orders/3ccf4f65-cd1a-4b8a-9e8b-c6d2846f1521 HTTP/1.0" 200 OK
+INFO:     172.18.0.4:42740 - "GET /orders/3ccf4f65-cd1a-4b8a-9e8b-c6d2846f1521 HTTP/1.0" 200 OK
+INFO:     172.18.0.4:42754 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+INFO:     172.18.0.4:42766 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+INFO:     172.18.0.4:42780 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+INFO:     172.18.0.4:42786 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+INFO:     172.18.0.4:42802 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+INFO:     172.18.0.4:55354 - "GET /health HTTP/1.0" 200 OK
+INFO:     172.18.0.4:49724 - "PATCH /deliveries/7309843d-ae30-4674-bf08-691b00e782ba HTTP/1.0" 409 Conflict
+INFO:     172.18.0.4:49730 - "PATCH /deliveries/7309843d-ae30-4674-bf08-691b00e782ba HTTP/1.0" 200 OK
+INFO:     172.18.0.4:49746 - "PATCH /deliveries/7309843d-ae30-4674-bf08-691b00e782ba HTTP/1.0" 200 OK
+INFO:     172.18.0.4:49750 - "PATCH /deliveries/7309843d-ae30-4674-bf08-691b00e782ba HTTP/1.0" 200 OK
+INFO:     172.18.0.4:49754 - "PATCH /deliveries/7309843d-ae30-4674-bf08-691b00e782ba HTTP/1.0" 409 Conflict
+INFO:     172.18.0.4:49764 - "PATCH /deliveries/7309843d-ae30-4674-bf08-691b00e782ba HTTP/1.0" 422 Unprocessable Entity
+INFO:     172.18.0.4:49766 - "PATCH /deliveries/296471e2-2fac-4088-9065-e2badb8d382e HTTP/1.0" 404 Not Found
+172.18.0.5 - - [22/Dec/2026:13:32:19 +0000] "GET /api/orders/3ccf4f65-cd1a-4b8a-9e8b-c6d2846f1521 HTTP/1.1" 200 148 "-" "Python-urllib/3.12" "-"
+172.18.0.5 - - [22/Dec/2026:13:32:19 +0000] "POST /api/orders HTTP/1.1" 422 149 "-" "Python-urllib/3.12" "-"
+172.18.0.5 - - [22/Dec/2026:13:32:19 +0000] "POST /api/orders HTTP/1.1" 422 147 "-" "Python-urllib/3.12" "-"
+172.18.0.5 - - [22/Dec/2026:13:32:20 +0000] "POST /api/orders HTTP/1.1" 422 113 "-" "Python-urllib/3.12" "-"
+172.18.0.5 - - [22/Dec/2026:13:32:20 +0000] "POST /api/orders HTTP/1.1" 422 112 "-" "Python-urllib/3.12" "-"
+172.18.0.5 - - [22/Dec/2026:13:32:20 +0000] "POST /api/orders HTTP/1.1" 422 154 "-" "Python-urllib/3.12" "-"
+[(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.19.0.3', 5432)), (<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_DGRAM: 2>, 17, '', ('172.19.0.3', 5432)), (<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_RAW: 3>, 0, '', ('172.19.0.3', 5432))]
+<socket.socket fd=3, family=2, type=1, proto=6, laddr=('172.19.0.6', 52004), raddr=('172.19.0.3', 5432)>
+/host # sh /host/checkdns
+orders-delivery-orders-1 Up About a minute
+orders-delivery-delivery-1 Up About a minute
+orders-delivery-db-1 Up About a minute
+orders-delivery-redis-1 Up About a minute
+orders_orders.1.r7i8ewmoiypd8knqrtb4npgcv Up 3 minutes
+orders_delivery.1.r3kujom88k6d4n4cse1k32klu Up 3 minutes
+orders-delivery-gateway-1 Up About a minute
+{"698bacaabbc15aaa2369b28d700203dd3939150cc69a15fc71445b6316bbf54a":{"Name":"orders-delivery-delivery-1","EndpointID":"771021b9d5fcc1a46868b006a1ae3ac9682f29963245ea036bc705a27c467934","MacAddress":"02:42:ac:13:00:04","IPv4Address":"172.19.0.4/16","IPv6Address":""},"8b35434ea8ffa0fcfc7c2408f15fb0318c29dd604f3d44fdf2257b84bb305fb3":{"Name":"orders-delivery-redis-1","EndpointID":"ef6c6c395a5f1de0df285246730121902a710c578038c96f82917fefba687533","MacAddress":"02:42:ac:13:00:02","IPv4Address":"172.19.0.2/16","IPv6Address":""},"c124791bd50b336ac528983c9c76b7e879c26260625c8abc7ba5f6e41c34009a":{"Name":"orders-delivery-orders-1","EndpointID":"e0f798e1c67c88c1ae9a809d4bba7533dfc4cc81cc65a782bf4b73765b69f077","MacAddress":"02:42:ac:13:00:05","IPv4Address":"172.19.0.5/16","IPv6Address":""},"c35b01f05f954685cab9728df1ffa07879ace04ea146f9d7becd60995abdd0b9":{"Name":"orders-delivery-db-1","EndpointID":"ae98de320547b4cff6d2f90f14e9369802963b115fce51a108450c7cb2d2a50d","MacAddress":"02:42:ac:13:00:03","IPv4Address":"172.19.0.3/16","IPv6Address":""}}
+INFO:     172.18.0.4:52654 - "POST /orders HTTP/1.0" 200 OK
+INFO:     172.18.0.4:52662 - "POST /orders HTTP/1.0" 200 OK
+INFO:     172.18.0.4:52678 - "POST /orders HTTP/1.0" 200 OK
+INFO:     172.18.0.4:52700 - "GET /orders/3ccf4f65-cd1a-4b8a-9e8b-c6d2846f1521 HTTP/1.0" 200 OK
+INFO:     172.18.0.4:42740 - "GET /orders/3ccf4f65-cd1a-4b8a-9e8b-c6d2846f1521 HTTP/1.0" 200 OK
+INFO:     172.18.0.4:42754 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+INFO:     172.18.0.4:42766 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+INFO:     172.18.0.4:42780 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+INFO:     172.18.0.4:42786 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+INFO:     172.18.0.4:42802 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+[(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.19.0.3', 5432)), (<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_DGRAM: 2>, 17, '', ('172.19.0.3', 5432)), (<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_RAW: 3>, 0, '', ('172.19.0.3', 5432))]
+<socket.socket fd=3, family=2, type=1, proto=6, laddr=('172.19.0.6', 40868), raddr=('172.19.0.3', 5432)>
+/host # sh /host/replay
+orders-delivery-orders-1 Up About a minute
+orders-delivery-delivery-1 Up About a minute
+orders-delivery-db-1 Up About a minute
+orders-delivery-redis-1 Up About a minute
+orders_orders.1.r7i8ewmoiypd8knqrtb4npgcv Up 3 minutes
+orders_delivery.1.r3kujom88k6d4n4cse1k32klu Up 3 minutes
+orders-delivery-gateway-1 Up About a minute
+01  Dependencies ready: PostgreSQL and Redis
+02  POST /orders: 201, id=be4769fc-4838-4a59-af43-a71133d329c5
+03  Duplicate: 200 with same id. Conflicting data: 409
+04  Redis event processed: assigned
+05  Invalid transition: 409. Valid transitions: in_transit -> delivered
+06  Unknown order: 404. Invalid quantity: 422
+07  Completed order is visible in the registry
+08  Reverse transition: 409. Unknown status: 422. Missing delivery: 404
+09  Four concurrent requests: one 201, three 200, one order ID
+10  Out-of-range values, boolean, fraction and blank address: 422
+/host #

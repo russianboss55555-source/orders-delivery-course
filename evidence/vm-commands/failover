@@ -1,0 +1,5 @@
+id=$(docker ps -q --filter label=com.docker.swarm.service.name=orders_orders | head -1)
+echo "Stopping replica $id"
+docker stop -t 5 "$id"
+sleep 28
+sh /host/swps

@@ -1,0 +1,16 @@
+compose config --quiet OK
+docker/docker stack config -c infra/swarm.yaml OK
+Kubernetes 1.32 Service gateway OK
+Kubernetes 1.32 Service orders OK
+Kubernetes 1.32 Service delivery OK
+Kubernetes 1.32 Service db OK
+Kubernetes 1.32 Service redis OK
+Kubernetes 1.32 Deployment gateway OK
+Kubernetes 1.32 Deployment orders OK
+Kubernetes 1.32 Deployment delivery OK
+Kubernetes 1.32 StatefulSet db OK
+Kubernetes 1.32 StatefulSet redis OK
+Kubernetes 1.32 NetworkPolicy ingress-orders OK
+Kubernetes 1.32 NetworkPolicy ingress-delivery OK
+Kubernetes 1.32 NetworkPolicy ingress-db OK
+Kubernetes 1.32 NetworkPolicy ingress-redis OK

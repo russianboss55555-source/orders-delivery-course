@@ -1,0 +1,6 @@
+digraph G {
+ graph[rankdir=LR,bgcolor=white,pad=0.12,nodesep=0.42,ranksep=0.48,fontname="Liberation Sans",fontsize=16,margin=0,splines=polyline]
+ node[shape=box,style="rounded,filled",fillcolor="#eef4fd",color="#2d557f",fontname="Liberation Sans",fontcolor="#112944",fontsize=16,margin="0.20,0.12",penwidth=1.5]
+ edge[fontname="Liberation Sans",fontsize=14,color="#375673",fontcolor="#254364",arrowsize=0.75,penwidth=1.4]
+ a[label="Хост\n127.0.0.1:8080"];b[label="gateway :80"];edge1[label="Сеть edge",fillcolor="#172f52",fontcolor=white];c[label="orders :8000"];d[label="delivery :8000"];f[label="Сеть data",fillcolor="#17574e",fontcolor=white];g[label="db :5432"];h[label="redis :6379"];a->b;b->edge1;edge1->c;edge1->d;c->f;d->f;f->g;f->h;{rank=same;c;d}{rank=same;g;h}
+}

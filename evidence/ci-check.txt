@@ -1,0 +1,1 @@
+actionlint 1.7.7: ci.yml OK (self-hosted label swarm declared in .github/actionlint.yaml)

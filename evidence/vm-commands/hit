@@ -1,0 +1,1 @@
+docker run --rm --network host -v /host/smoke.py:/check.py:ro orders-backend:local python -u /check.py

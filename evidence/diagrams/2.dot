@@ -1,0 +1,6 @@
+digraph G {
+ graph[rankdir=TB,bgcolor=white,pad=0.12,nodesep=0.42,ranksep=0.48,fontname="Liberation Sans",fontsize=16,margin=0,splines=polyline]
+ node[shape=box,style="rounded,filled",fillcolor="#eef4fd",color="#2d557f",fontname="Liberation Sans",fontcolor="#112944",fontsize=16,margin="0.20,0.12",penwidth=1.5]
+ edge[fontname="Liberation Sans",fontsize=14,color="#375673",fontcolor="#254364",arrowsize=0.75,penwidth=1.4]
+ a[label="Оператор"];b[label="Nginx\nвеб-интерфейс"];c[label="orders\nрегистрация"];d[label="delivery\nсмена статуса"];e[label="PostgreSQL\nзаказы и доставки",fillcolor="#def5ea"];f[label="Redis Streams\norder_events",fillcolor="#fff3d8"];a->b[label=" HTTP"];b->c[label=" /api/orders"];b->d[label=" /api/deliveries"]; c->e[label=" запись"];d->e[label=" обновление"]; c->f[label=" XADD"]; f->d[label=" XREADGROUP",constraint=false]; {rank=same;c;d;} {rank=same;e;f}
+}

@@ -1,0 +1,140 @@
+ID                            HOSTNAME   STATUS    AVAILABILITY   MANAGER STATUS   ENGINE VERSION
+vkrr1di67o2dinj1e285td5pp     node1      Ready     Active                          27.5.1
+5qdxx5ewbhnur1kg4kint964l *   node2      Ready     Active         Leader           27.5.1
+orders_db 1/1 postgres:16-alpine
+orders_delivery 2/2 orders-backend:local
+orders_gateway 1/1 orders-gateway:local
+orders_orders 2/2 orders-backend:local
+orders_redis 1/1 redis:7.4-alpine
+orders_db.1 node2 Running 46 seconds ago 
+orders_delivery.1 node1 Running 53 seconds ago 
+orders_delivery.2 node2 Running 47 seconds ago 
+orders_gateway.1 node2 Running 42 seconds ago 
+orders_orders.1 node1 Running 54 seconds ago 
+orders_orders.2 node2 Running 46 seconds ago 
+orders_redis.1 node2 Running 44 seconds ago 
+01  Dependencies ready: PostgreSQL and Redis
+sh /host/testalt
+02  POST /orders: 201, id=e6bf918c-a3c0-478d-9ec8-4941e3c7904e
+03  Duplicate: 200 with same id. Conflicting data: 409
+04  Redis event processed: assigned
+05  Invalid transition: 409. Valid transitions: in_transit -> delivered
+06  Unknown order: 404. Invalid quantity: 422
+07  Completed order is visible in the registry
+08  Reverse transition: 409. Unknown status: 422. Missing delivery: 404
+09  Four concurrent requests: one 201, three 200, one order ID
+10  Out-of-range values, boolean, fraction and blank address: 422
+/ # sh /host/end
+ID                            HOSTNAME   STATUS    AVAILABILITY   MANAGER STATUS   ENGINE VERSION
+vkrr1di67o2dinj1e285td5pp     node1      Ready     Active                          27.5.1
+5qdxx5ewbhnur1kg4kint964l *   node2      Ready     Active         Leader           27.5.1
+orders_db 1/1 postgres:16-alpine
+orders_delivery 2/2 orders-backend:local
+orders_gateway 1/1 orders-gateway:local
+orders_orders 2/2 orders-backend:local
+orders_redis 1/1 redis:7.4-alpine
+sh /host/testfail
+orders_db.1 node2 Running about a minute ago 
+orders_delivery.1 node1 Running about a minute ago 
+orders_delivery.2 node2 Running about a minute ago 
+orders_gateway.1 node2 Running about a minute ago 
+orders_orders.1 node1 Running about a minute ago 
+orders_orders.2 node2 Running about a minute ago 
+orders_redis.1 node2 Running about a minute ago 
+orders_orders.2.ouslmkaubnnr@node2    | INFO:     10.0.2.10:50454 - "GET /orders/e6bf918c-a3c0-478d-9ec8-4941e3c7904e HTTP/1.0" 200 OK
+orders_orders.2.ouslmkaubnnr@node2    | INFO:     10.0.2.10:50482 - "GET /orders/e6bf918c-a3c0-478d-9ec8-4941e3c7904e HTTP/1.0" 200 OK
+orders_orders.2.ouslmkaubnnr@node2    | INFO:     10.0.2.10:50492 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+orders_orders.2.ouslmkaubnnr@node2    | INFO:     10.0.2.10:47856 - "POST /orders HTTP/1.0" 201 Created
+orders_orders.2.ouslmkaubnnr@node2    | INFO:     10.0.2.10:47870 - "POST /orders HTTP/1.0" 200 OK
+orders_orders.2.ouslmkaubnnr@node2    | INFO:     10.0.2.10:47876 - "GET /orders/31ad22d1-5d19-44a8-849a-eaddc35a50ae HTTP/1.0" 200 OK
+orders_orders.2.ouslmkaubnnr@node2    | INFO:     10.0.2.10:47896 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+orders_orders.2.ouslmkaubnnr@node2    | INFO:     10.0.2.10:47924 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+orders_orders.1.r7i8ewmoiypd@node1    | INFO:     10.0.2.10:50466 - "GET /orders/e6bf918c-a3c0-478d-9ec8-4941e3c7904e HTTP/1.0" 200 OK
+orders_orders.1.r7i8ewmoiypd@node1    | INFO:     10.0.2.10:50490 - "GET /orders/18fdf95b-16da-4da0-ae1a-b49b1c0ac5e4 HTTP/1.0" 404 Not Found
+orders_orders.1.r7i8ewmoiypd@node1    | INFO:     10.0.2.10:50504 - "GET /orders HTTP/1.0" 200 OK
+orders_orders.1.r7i8ewmoiypd@node1    | INFO:     10.0.2.10:47868 - "POST /orders HTTP/1.0" 200 OK
+orders_orders.1.r7i8ewmoiypd@node1    | INFO:     10.0.2.10:47872 - "POST /orders HTTP/1.0" 200 OK
+orders_orders.1.r7i8ewmoiypd@node1    | INFO:     10.0.2.10:47892 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+orders_orders.1.r7i8ewmoiypd@node1    | INFO:     10.0.2.10:47910 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+orders_orders.1.r7i8ewmoiypd@node1    | INFO:     10.0.2.10:47928 - "POST /orders HTTP/1.0" 422 Unprocessable Entity
+orders_delivery.2.jfphh7ughwzl@node2    | WARNING:  delivery dependency unavailable (OperationalError)
+orders_delivery.2.jfphh7ughwzl@node2    | WARNING:  delivery dependency unavailable (OperationalError)
+orders_delivery.2.jfphh7ughwzl@node2    | WARNING:  delivery dependency unavailable (OperationalError)
+orders_delivery.2.jfphh7ughwzl@node2    | WARNING:  delivery dependency unavailable (OperationalError)
+orders_delivery.2.jfphh7ughwzl@node2    | INFO:     10.0.2.10:42506 - "GET /health HTTP/1.0" 200 OK
+orders_delivery.2.jfphh7ughwzl@node2    | INFO:     10.0.2.10:54242 - "PATCH /deliveries/e6bf918c-a3c0-478d-9ec8-4941e3c7904e HTTP/1.0" 200 OK
+orders_delivery.2.jfphh7ughwzl@node2    | INFO:     10.0.2.10:54248 - "PATCH /deliveries/e6bf918c-a3c0-478d-9ec8-4941e3c7904e HTTP/1.0" 200 OK
+orders_delivery.2.jfphh7ughwzl@node2    | INFO:     10.0.2.10:54276 - "PATCH /deliveries/e6bf918c-a3c0-478d-9ec8-4941e3c7904e HTTP/1.0" 422 Unprocessable Entity
+orders_delivery.1.r3kujom88k6d@node1    | WARNING:  delivery dependency unavailable (OperationalError)
+orders_delivery.1.r3kujom88k6d@node1    | WARNING:  delivery dependency unavailable (OperationalError)
+orders_delivery.1.r3kujom88k6d@node1    | WARNING:  delivery dependency unavailable (OperationalError)
+orders_delivery.1.r3kujom88k6d@node1    | WARNING:  delivery dependency unavailable (OperationalError)
+orders_delivery.1.r3kujom88k6d@node1    | INFO:     10.0.2.10:54228 - "PATCH /deliveries/e6bf918c-a3c0-478d-9ec8-4941e3c7904e HTTP/1.0" 409 Conflict
+orders_delivery.1.r3kujom88k6d@node1    | INFO:     10.0.2.10:54244 - "PATCH /deliveries/e6bf918c-a3c0-478d-9ec8-4941e3c7904e HTTP/1.0" 200 OK
+orders_delivery.1.r3kujom88k6d@node1    | INFO:     10.0.2.10:54260 - "PATCH /deliveries/e6bf918c-a3c0-478d-9ec8-4941e3c7904e HTTP/1.0" 409 Conflict
+orders_delivery.1.r3kujom88k6d@node1    | INFO:     10.0.2.10:54290 - "PATCH /deliveries/205f7a6b-1cad-4e42-ba0a-7b1c74641ef0 HTTP/1.0" 404 Not Found
+orders_gateway.1.ped17s7gn98b@node2    | 10.0.0.2 - - [22/Dec/2026:13:30:12 +0000] "GET /api/orders/31ad22d1-5d19-44a8-849a-eaddc35a50ae HTTP/1.1" 200 148 "-" "Python-urllib/3.12" "-"
+orders_gateway.1.ped17s7gn98b@node2    | 10.0.0.2 - - [22/Dec/2026:13:30:13 +0000] "POST /api/orders HTTP/1.1" 422 149 "-" "Python-urllib/3.12" "-"
+orders_gateway.1.ped17s7gn98b@node2    | 10.0.0.2 - - [22/Dec/2026:13:30:13 +0000] "POST /api/orders HTTP/1.1" 422 147 "-" "Python-urllib/3.12" "-"
+orders_gateway.1.ped17s7gn98b@node2    | 10.0.0.2 - - [22/Dec/2026:13:30:13 +0000] "POST /api/orders HTTP/1.1" 422 113 "-" "Python-urllib/3.12" "-"
+orders_gateway.1.ped17s7gn98b@node2    | 10.0.0.2 - - [22/Dec/2026:13:30:13 +0000] "POST /api/orders HTTP/1.1" 422 112 "-" "Python-urllib/3.12" "-"
+orders_gateway.1.ped17s7gn98b@node2    | 10.0.0.2 - - [22/Dec/2026:13:30:13 +0000] "POST /api/orders HTTP/1.1" 422 154 "-" "Python-urllib/3.12" "-"
+/ # sh /host/testalt
+Connecting to 127.0.0.1:8080 (127.0.0.1:8080)
+writing to stdout
+{"service":"orders","ready":true}
+-                    100% |********************************|    33  0:00:00 ETA
+written to stdout
+Connecting to 127.0.0.1:8080 (127.0.0.1:8080)
+writing to stdout
+{"service":"delivery","ready":true}
+-                    100% |********************************|    35  0:00:00 ETA
+written to stdout
+/ # sh /host/testfail
+Stopping replica bb9fef24591b
+bb9fef24591b
+ID                            HOSTNAME   STATUS    AVAILABILITY   MANAGER STATUS   ENGINE VERSION
+vkrr1di67o2dinj1e285td5pp     node1      Ready     Active                          27.5.1
+5qdxx5ewbhnur1kg4kint964l *   node2      Ready     Active         Leader           27.5.1
+orders_db 1/1 postgres:16-alpine
+orders_delivery 2/2 orders-backend:local
+orders_gateway 1/1 orders-gateway:local
+orders_orders 2/2 orders-backend:local
+orders_redis 1/1 redis:7.4-alpine
+orders_db.1 node2 Running about a minute ago 
+orders_delivery.1 node1 Running about a minute ago 
+orders_delivery.2 node2 Running about a minute ago 
+orders_gateway.1 node2 Running about a minute ago 
+orders_orders.1 node1 Running about a minute ago 
+orders_orders.2 node2 Running 5 seconds ago 
+orders_orders.2 node2 Complete 29 seconds ago 
+orders_redis.1 node2 Running about a minute ago 
+sh /host/rep
+01  Dependencies ready: PostgreSQL and Redis
+02  POST /orders: 201, id=930c5260-ccde-49da-a6e5-64f0a3419b5a
+03  Duplicate: 200 with same id. Conflicting data: 409
+04  Redis event processed: assigned
+05  Invalid transition: 409. Valid transitions: in_transit -> delivered
+06  Unknown order: 404. Invalid quantity: 422
+07  Completed order is visible in the registry
+08  Reverse transition: 409. Unknown status: 422. Missing delivery: 404
+09  Four concurrent requests: one 201, three 200, one order ID
+10  Out-of-range values, boolean, fraction and blank address: 422
+/ # sh /host/rep
+ID                            HOSTNAME   STATUS    AVAILABILITY   MANAGER STATUS   ENGINE VERSION
+vkrr1di67o2dinj1e285td5pp     node1      Ready     Active                          27.5.1
+5qdxx5ewbhnur1kg4kint964l *   node2      Ready     Active         Leader           27.5.1
+orders_db 1/1 postgres:16-alpine
+orders_delivery 2/2 orders-backend:local
+orders_gateway 1/1 orders-gateway:local
+orders_orders 2/2 orders-backend:local
+orders_redis 1/1 redis:7.4-alpine
+orders_db.1 node2 Running 2 minutes ago 
+orders_delivery.1 node1 Running 2 minutes ago 
+orders_delivery.2 node2 Running 2 minutes ago 
+orders_gateway.1 node2 Running 2 minutes ago 
+orders_orders.1 node1 Running 2 minutes ago 
+orders_orders.2 node2 Running about a minute ago 
+orders_orders.2 node2 Complete about a minute ago 
+orders_redis.1 node2 Running 2 minutes ago 
+/ #
